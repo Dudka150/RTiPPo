@@ -1,122 +1,115 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Windows.Forms;
 
 namespace Game
 {
     public partial class BetForm : Form
     {
-        public Game game;
-        public Bet bet;
-        public int currentPlayerIndex = 0;
+        private readonly Game game;
+        private int currentPlayerIndex;
 
         public BetForm(Game game)
         {
             InitializeComponent();
             this.game = game;
-            label1_Click(null, null);
+            UpdatePlayerLabel();
         }
 
-        public void label1_Click(object sender, EventArgs e)
+        private void nextButton_Click(object sender, EventArgs e)
         {
-            labelPlayerName.Text = "Ход игрока: " + game.Player[currentPlayerIndex].Name;
-        }
+            List<string> symbols = GetSelectedSymbols();
+            if (symbols.Count == 0)
+            {
+                MessageBox.Show("Выберите хотя бы одну масть.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-        public bool IsLeader(string playerName)
-        {
-            return playerName == game.Leader.Name;
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            List<string> symbols = new List<string>();
-
-            if (checkBox1.Checked)
-                symbols.Add("Корона");
-            if (checkBox2.Checked)
-                symbols.Add("Якорь");
-            if (checkBox3.Checked)
-                symbols.Add("Бубны");
-            if (checkBox4.Checked)
-                symbols.Add("Черви");
-            if (checkBox5.Checked)
-                symbols.Add("Пики");
-            if (checkBox6.Checked)
-                symbols.Add("Трефы");
-
-            Bet bet = new Bet(game.Player[currentPlayerIndex], symbols);
-            bet.makeBet(bet, game);
+            Bet bet = new Bet(game.Players[currentPlayerIndex], symbols);
+            bet.Place(game);
             ResetCheckBoxes();
 
             currentPlayerIndex++;
-
-            if (currentPlayerIndex >= game.Player.Count) 
+            if (currentPlayerIndex >= game.Players.Count)
             {
-                string message = "Ставки игроков:\n";
-                foreach (var currentBet in game.Bet)
-                {
-                    message += $"{currentBet.PlayerName.Name}: {string.Join(", ", currentBet.Symbols)}\n";
-                }
-
-                MessageBox.Show(message, "Информация о ставках", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                MainGame mainGameForm = new MainGame(game, game.Leader.Name);
+                ShowPlacedBets();
                 Hide();
+                MainGame mainGameForm = new MainGame(game, game.Leader.Name);
                 mainGameForm.Show();
-
-                
+                return;
             }
-            else
+
+            UpdatePlayerLabel();
+        }
+
+        private List<string> GetSelectedSymbols()
+        {
+            List<string> symbols = new List<string>();
+            if (crownCheckBox.Checked)
             {
-                UpdatePlayerLabel();
+                symbols.Add(Symbols.Crown);
             }
-        }
-
-        public void UpdatePlayerLabel()
-        {
-            if (currentPlayerIndex >= 0 && currentPlayerIndex < game.Player.Count)
+            if (anchorCheckBox.Checked)
             {
-                if (IsLeader(game.Player[currentPlayerIndex].Name))
-                {
-                    currentPlayerIndex++;
-                    UpdatePlayerLabel(); 
-                    return;
-                }
-                else
-                {
-                    labelPlayerName.Text = "Ход игрока: " + game.Player[currentPlayerIndex].Name;
-                }
+                symbols.Add(Symbols.Anchor);
+            }
+            if (diamondsCheckBox.Checked)
+            {
+                symbols.Add(Symbols.Diamonds);
+            }
+            if (heartsCheckBox.Checked)
+            {
+                symbols.Add(Symbols.Hearts);
+            }
+            if (spadesCheckBox.Checked)
+            {
+                symbols.Add(Symbols.Spades);
+            }
+            if (clubsCheckBox.Checked)
+            {
+                symbols.Add(Symbols.Clubs);
+            }
+            return symbols;
+        }
+
+        private void ShowPlacedBets()
+        {
+            StringBuilder message = new StringBuilder("Ставки игроков:\n");
+            foreach (Bet currentBet in game.Bets)
+            {
+                message.AppendFormat("{0}: {1}\n", currentBet.Bettor.Name, string.Join(", ", currentBet.Symbols));
+            }
+
+            MessageBox.Show(message.ToString(), "Информация о ставках", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void UpdatePlayerLabel()
+        {
+            while (currentPlayerIndex < game.Players.Count && IsLeader(game.Players[currentPlayerIndex].Name))
+            {
+                currentPlayerIndex++;
+            }
+
+            if (currentPlayerIndex < game.Players.Count)
+            {
+                playerNameLabel.Text = "Ход игрока: " + game.Players[currentPlayerIndex].Name;
             }
         }
 
-        public void ResetCheckBoxes()
+        private bool IsLeader(string playerName)
         {
-            checkBox1.Checked = false;
-            checkBox2.Checked = false;
-            checkBox3.Checked = false;
-            checkBox4.Checked = false;
-            checkBox5.Checked = false;
-            checkBox6.Checked = false;
+            return game.Leader != null && playerName == game.Leader.Name;
         }
 
-        private void BetForm_FormClosing(object sender, FormClosingEventArgs e)
+        private void ResetCheckBoxes()
         {
-
-        }
-
-        private void BetForm_FormClosed(object sender, FormClosedEventArgs e)
-        {
-
-        }
-
-        private void BetForm_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void pictureBox1_Click(object sender, EventArgs e)
-        {
-
+            crownCheckBox.Checked = false;
+            anchorCheckBox.Checked = false;
+            diamondsCheckBox.Checked = false;
+            heartsCheckBox.Checked = false;
+            spadesCheckBox.Checked = false;
+            clubsCheckBox.Checked = false;
         }
     }
 }

@@ -1,26 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 
 namespace Game
 {
     public class Player
     {
-        public string Name { get; set; }
+        public string Name { get; private set; }
 
         public Player(string name)
         {
             Name = name;
         }
 
-        public static bool singUpGame(string playerName, List<Player> playerNames)
+        public static bool TryJoin(string playerName, List<Player> players)
         {
-            if (playerNames.Count(i => i.Name == playerName) > 0)
+            if (players.Any(player => player.Name == playerName))
             {
                 return false;
             }
 
-            playerNames.Add(new Player(playerName));
+            players.Add(new Player(playerName));
             return true;
         }
     }

@@ -1,22 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Game
 {
     public class Bet
     {
-        public Player PlayerName { get; set; }
-        public List<string> Symbols { get; set; } 
+        public Player Bettor { get; private set; }
+        public List<string> Symbols { get; private set; }
 
-        public Bet(Player playerName, List<string> symbols)
+        public Bet(Player bettor, List<string> symbols)
         {
-            PlayerName = playerName;
+            Bettor = bettor;
             Symbols = symbols;
         }
 
-        public void makeBet(Bet bet, Game game)
+        public void Place(Game game)
         {
-            game.Bet.Add(bet);
+            game.Bets.Add(this);
         }
     }
 }

@@ -1,13 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Windows.Forms;
 
 namespace Game
 {
     public partial class LeaderForm : Form
     {
-        public Game game;
+        private readonly Game game;
 
         public LeaderForm(Game game)
         {
@@ -15,53 +13,22 @@ namespace Game
             this.game = game;
         }
 
-        public void Leader_Load(object sender, EventArgs e)
+        private void LeaderForm_Load(object sender, EventArgs e)
         {
-            foreach (Player playerName in game.Player)
+            foreach (Player player in game.Players)
             {
-                ListBox1.Items.Add(playerName.Name);
+                playersListBox.Items.Add(player.Name);
             }
+
             Leader.DefineLeader(game);
-            ListBox2.Items.Add(game.Leader.Name);
+            leaderListBox.Items.Add(game.Leader.Name);
         }
 
-        public void listBox1_SelectedIndexChanged(object sender, EventArgs e)
+        private void continueButton_Click(object sender, EventArgs e)
         {
-
-        }
-
-        public void listBox2_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        public ListBox ListBox1 
-        {
-            get { return listBox1; }
-            set { listBox1 = value; }
-        }
-
-        public ListBox ListBox2 
-        {
-            get { return listBox2; }
-            set { listBox2 = value; }
-        }
-
-        public void button1_Click(object sender, EventArgs e)
-        {
-            BetForm betForm = new BetForm(game);
             Hide();
+            BetForm betForm = new BetForm(game);
             betForm.ShowDialog();
-        }
-
-        private void LeaderForm_FormClosing(object sender, FormClosingEventArgs e)
-        {
-
-        }
-
-        private void LeaderForm_FormClosed(object sender, FormClosedEventArgs e)
-        {
-
         }
     }
 }

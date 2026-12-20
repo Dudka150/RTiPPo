@@ -1,26 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Game
+﻿namespace Game
 {
-    public class Leader : Player  
+    public class Leader
     {
-        public Leader(string name) : base(name) 
-        {
+        public string Name { get; private set; }
 
+        public Leader(string name)
+        {
+            Name = name;
         }
 
         public static string DefineLeader(Game game)
         {
-            Random random = new Random();
-            int randomIndex = random.Next(game.Player.Count);
-            Player randomPlayerName = game.Player[randomIndex];
-            Leader leader = new Leader(randomPlayerName.Name);
-            game.Player.Remove(randomPlayerName);
-            game.Leader = leader;
+            int index = Randomizer.Next(game.Players.Count);
+            Player player = game.Players[index];
+            game.Players.RemoveAt(index);
+            game.Leader = new Leader(player.Name);
             return game.Leader.Name;
         }
     }

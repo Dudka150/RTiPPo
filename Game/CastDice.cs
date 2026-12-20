@@ -1,58 +1,48 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 
 namespace Game
 {
-    public class CastDice
+    public static class CastDice
     {
-        public static readonly List<string> nameSymbols = new List<string>
-        {
-            "Корона",
-            "Якорь",
-            "Бубны",
-            "Черви",
-            "Пики",
-            "Трефы"
-        };
+        public const int DiceCount = 3;
 
-        public static List<string> castDice(Game game)
+        public static List<string> Roll(Game game)
         {
-            Random random = new Random();
             List<string> result = new List<string>();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < DiceCount; i++)
             {
-                int randomIndex = random.Next(nameSymbols.Count);
-                result.Add(nameSymbols[randomIndex]);
+                result.Add(Symbols.All[Randomizer.Next(Symbols.All.Count)]);
             }
 
             game.CastResult = result;
             return result;
         }
 
-        public static int CountMatches(string playerName, Game game)
+        public static int CountMatches(Player player, Game game)
         {
             int matchesCount = 0;
-            Bet playerBet = game.Bet.Find(bet => bet.PlayerName.Name == playerName);
-            if (playerBet != null)
+            Bet bet = game.Bets.FirstOrDefault(item => item.Bettor.Name == player.Name);
+            if (bet == null)
             {
-                List<string> betSymbols = new List<string>(playerBet.Symbols); 
-                List<string> castSymbols = new List<string>(game.CastResult); 
+                return matchesCount;
+            }
 
-                foreach (var symbol in playerBet.Symbols)
+            List<string> castSymbols = new List<string>(game.CastResult);
+            foreach (string symbol in bet.Symbols)
+            {
+                int countInCast = castSymbols.Count(item => item == symbol);
+                if (countInCast > 0)
                 {
-                    int countInCast = castSymbols.Count(s => s == symbol); 
-                    if (countInCast > 0)
-                    {
-                        matchesCount += countInCast; 
-                        castSymbols.RemoveAll(s => s == symbol);
-                    }
-                    else
-                    {
-                        matchesCount--;
-                    }
+                    matchesCount += countInCast;
+                    castSymbols.RemoveAll(item => item == symbol);
+                }
+                else
+                {
+                    matchesCount--;
                 }
             }
+
             return matchesCount;
         }
     }

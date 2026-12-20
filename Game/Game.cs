@@ -1,25 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Windows.Forms;
-
+﻿using System.Collections.Generic;
 
 namespace Game
 {
     public class Game
     {
-        public List<Bet> Bet { get; private set; }
-        public List<Player> Player { get; private set; }
+        public List<Player> Players { get; private set; }
+        public List<Bet> Bets { get; private set; }
         public Leader Leader { get; set; }
         public List<string> CastResult { get; set; }
-        public List<string> Win {  get; private set; }
 
-        public Game(List<Player> playerNames)
+        public Game(List<Player> players)
         {
-            Player = playerNames;
-            Bet = new List<Bet>();
-            Win = new List<string>();
+            Players = players;
+            Bets = new List<Bet>();
         }
     }
 }
-
